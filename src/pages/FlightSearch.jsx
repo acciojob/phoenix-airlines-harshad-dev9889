@@ -13,7 +13,6 @@ function FlightSearch() {
   const [destination, setDestination] = useState("");
   const [departureDate, setDepartureDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
-  const [searched, setSearched] = useState(false);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -36,7 +35,7 @@ function FlightSearch() {
       returnDate
     }));
 
-    setSearched(true);
+    navigate("/flight-booking");
   };
 
   return (
@@ -47,11 +46,9 @@ function FlightSearch() {
         <label>
           <input
             type="radio"
+            value="one-way"
             checked={tripType === "one-way"}
-            onChange={() => {
-              setTripType("one-way");
-              setReturnDate("");
-            }}
+            onChange={(e) => setTripType(e.target.value)}
           />
           One-way
         </label>
@@ -59,8 +56,9 @@ function FlightSearch() {
         <label className="ms-3">
           <input
             type="radio"
+            value="round-trip"
             checked={tripType === "round-trip"}
-            onChange={() => setTripType("round-trip")}
+            onChange={(e) => setTripType(e.target.value)}
           />
           Round-trip
         </label>
@@ -87,8 +85,8 @@ function FlightSearch() {
         <input
           className="form-control"
           type="date"
-          min={new Date().toISOString().split("T")[0]}
           value={departureDate}
+          min={new Date().toISOString().split("T")[0]}
           onChange={(e) => setDepartureDate(e.target.value)}
           required
         />
@@ -99,8 +97,8 @@ function FlightSearch() {
             <input
               className="form-control"
               type="date"
-              min={departureDate}
               value={returnDate}
+              min={departureDate}
               onChange={(e) => setReturnDate(e.target.value)}
               required
             />
@@ -111,23 +109,6 @@ function FlightSearch() {
           Search Flights
         </button>
       </form>
-
-      {searched && (
-        <div className="mt-4">
-          <h3>Available Flights</h3>
-
-          <p>Phoenix Airlines</p>
-          <p>{source} → {destination}</p>
-          <p>Departure: {departureDate}</p>
-
-          <button
-            className="book-flight btn btn-success"
-            onClick={() => navigate("/flight-booking")}
-          >
-            Book Flight
-          </button>
-        </div>
-      )}
     </div>
   );
 }
