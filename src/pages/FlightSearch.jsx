@@ -1,7 +1,8 @@
+
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { setFlightDetails } from "../State/FlightSlice";
 import { useNavigate } from "react-router-dom";
+import { setFlightDetails } from "../State/FlightSlice";
 
 function FlightSearch() {
   const dispatch = useDispatch();
@@ -12,64 +13,57 @@ function FlightSearch() {
   const [destination, setDestination] = useState("");
   const [departureDate, setDepartureDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
+  const [searched, setSearched] = useState(false);
 
   const handleSearch = (e) => {
     e.preventDefault();
 
-    if (!source || !destination || !departureDate) {
-      alert("Please fill all required fields");
-      return;
-    }
-
-    if (source === destination) {
+    if (source.trim().toLowerCase() === destination.trim().toLowerCase()) {
       alert("Source and destination cannot be same");
       return;
     }
 
-    if (tripType === "round-trip" && !returnDate) {
-      alert("Please select return date");
+    if (tripType === "round-trip" && returnDate < departureDate) {
+      alert("Return date must be after departure date");
       return;
     }
 
-    dispatch(
-      setFlightDetails({
-        tripType,
-        source,
-        destination,
-        departureDate,
-        returnDate
-      })
-    );
+    dispatch(setFlightDetails({
+      tripType,
+      source,
+      destination,
+      departureDate,
+      returnDate
+    }));
 
-    navigate("/flight-booking");
+    setSearched(true);
   };
 
   return (
     <div className="container mt-5">
-      <h2>Search Flights - Phoenix Airlines</h2>
+      <h2>Search Flights</h2>
 
       <form onSubmit={handleSearch}>
-        <div>
-          <label>
-            <input
-              type="radio"
-              value="one-way"
-              checked={tripType === "one-way"}
-              onChange={(e) => setTripType(e.target.value)}
-            />
-            One-way
-          </label>
+        <label>
+          <input
+            type="radio"
+            checked={tripType === "one-way"}
+            onChange={() => {
+              setTripType("one-way");
+              setReturnDate("");
+            }}
+          />
+          One-way
+        </label>
 
-          <label className="ms-3">
-            <input
-              type="radio"
-              value="round-trip"
-              checked={tripType === "round-trip"}
-              onChange={(e) => setTripType(e.target.value)}
-            />
-            Round-trip
-          </label>
-        </div>
+        <label className="ms-3">
+          <input
+            type="radio"
+            checked={tripType === "round-trip"}
+            onChange={() => setTripType("round-trip")}
+          />
+          Round-trip
+        </label>
 
         <input
           className="form-control mt-3"
@@ -93,6 +87,7 @@ function FlightSearch() {
         <input
           className="form-control"
           type="date"
+          min={new Date().toISOString().split("T")[0]}
           value={departureDate}
           onChange={(e) => setDepartureDate(e.target.value)}
           required
@@ -104,6 +99,7 @@ function FlightSearch() {
             <input
               className="form-control"
               type="date"
+              min={departureDate}
               value={returnDate}
               onChange={(e) => setReturnDate(e.target.value)}
               required
@@ -115,6 +111,23 @@ function FlightSearch() {
           Search Flights
         </button>
       </form>
+
+      {searched && (
+        <div className="mt-4">
+          <h3>Available Flights</h3>
+
+          <p>Phoenix Airlines</p>
+          <p>{source} → {destination}</p>
+          <p>Departure: {departureDate}</p>
+
+          <button
+            className="book-flight btn btn-success"
+            onClick={() => navigate("/flight-booking")}
+          >
+            Book Flight
+          </button>
+        </div>
+      )}
     </div>
   );
 }
