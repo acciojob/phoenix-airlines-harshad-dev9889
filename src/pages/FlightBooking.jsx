@@ -5,3 +5,4 @@ function FlightBooking() {
     </div>
   );
 }
+export default FlightBooking;
